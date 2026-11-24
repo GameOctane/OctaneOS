@@ -16,38 +16,49 @@ userspace libraries bundled in `fsoverlay/usr/local/lib/` and `fsoverlay/usr/lib
 | **Maintainer** | **`Allwinnertech`** |
 | Source repo | Radxa a733-bullseye apt repository |
 
-## What "Section: free" Means
+## Status (updated 2026-11-24): no redistribution grant found
 
-In Debian packaging, `Section: free` means the package is compliant with the
-[Debian Free Software Guidelines (DFSG)](https://www.debian.org/social_contract#guidelines) —
-software that can be freely used, modified, and redistributed. This classification
-is set by the package maintainer (Allwinnertech, the SoC vendor) in the package
-control file.
+We have not found any license or redistribution grant for these binaries. Nothing in this file
+should be read as permission. What we know:
 
-**This is the SoC vendor itself declaring their DDK to be freely distributable.**
+- The package has **no copyright or license file**. Its control file says `Section: free` and
+  `Maintainer: Allwinnertech`.
+- `Section: free` is a label in a vendor package. It is not a license grant, and nothing inside the
+  package backs it up.
+- The Deepin project (`deepin-community/img-gpu-bin`) hosts the same DDK 24.2 binaries
+  (`bin/ddk242/36.56.104.183/arm64/`). An earlier version of this file used that as supporting
+  evidence. It is not: Deepin's own `debian/copyright` for that repo reads, in full,
+  **"Closed source."** Public hosting is not a grant.
+- The kernel module (`pvrsrvkm`) is a separate matter: its source is MIT licensed.
+- The userspace libraries listed below are therefore treated as proprietary, with
+  redistribution rights **unconfirmed**.
 
-## Contrast: Other PVR DDK Packages
+Not found: any EULA for the Allwinner DDK userspace, any Radxa apt repository terms, and how other
+distributions (Armbian, Batocera) treat these files. Any of these could change the picture.
 
-The Batocera upstream `img-gpu-powervr` package for StarFive/JH7110 explicitly states:
+This is a record of facts, not legal advice.
+
+### Questions sent
+
+On 2026-11-24 the maintainer asked Allwinner (`product.consumer@` and `service@allwinnertech.com`)
+and Radxa (`support@radxa.com`) whether these binaries (and Allwinner's `libcedarc` 2.0.0, which
+is not in the image) may be redistributed in a free image, or whether users should fetch them from
+Radxa's repository. No reply yet. Record any answer here.
+
+### Contrast: another PowerVR package
+
+The Batocera upstream `img-gpu-powervr` package for StarFive/JH7110 states:
 ```
 IMG_GPU_POWERVR_LICENSE = Strictly Confidential
 IMG_GPU_POWERVR_REDISTRIBUTE = NO
 ```
+That shows PowerVR userspace is often restricted. Ours is unknown, not known to be free.
 
-Our package has the opposite declaration.
+### If the answer is no
 
-## Secondary Evidence: Public GitHub Distribution
-
-The same DDK binaries (DDK 24.2, BVNC 36.56.104.183, arm64) are also distributed
-openly on GitHub by the Deepin Linux project:
-
-- Repository: `https://github.com/deepin-community/img-gpu-bin`
-- Path: `bin/ddk242/36.56.104.183/arm64/`
-- Files distributed publicly without any access restrictions
-
-This represents a second independent party (Deepin/UOS, a major Chinese Linux
-distribution) distributing the same binaries publicly, consistent with Allwinnertech's
-"free" classification.
+The fallback is a preparation step on the user's own computer that downloads the files from
+Radxa's repository and inserts them while writing the card, so the project never hosts them. A
+download on first boot cannot work, because setting up Wi-Fi needs the screen, which needs this driver.
 
 ## Git Commit Recording Inclusion
 
