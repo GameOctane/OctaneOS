@@ -60,6 +60,11 @@ export KERNELDIR="${KERNEL_BUILD}"
 export ARCH=arm64
 export LICHEE_TOOLCHAIN_PATH="${HOST_DIR}"
 export LICHEE_CROSS_COMPILER="aarch64-buildroot-linux-gnu"
+# GPU frequency scaling (EXPERIMENT). The vendor Makefile only turns SUPPORT_LINUX_DVFS on when
+# $(CONFIG_DEVFREQ_GOV_SIMPLE_ONDEMAND) equals 1, but a kernel config value is "y", so the test
+# never passes here. Radxa forces it on in their patch 0002-fix-linux-dvfs.patch; we set the
+# variable the Makefile reads (it uses ?=, so an exported value wins).
+export SUPPORT_LINUX_DVFS=1
 make -C "${GPU_MODULE_DIR}" build \
     KERNEL_SRC_DIR="${KERNEL_BUILD}" \
     KERNEL_OUT_DIR="${KERNEL_BUILD}" \
@@ -87,6 +92,11 @@ mkdir -p "${KO_DEST}"
 KO_SRC=$(find "${GPU_MODULE_DIR}/img-bxm" -name "pvrsrvkm.ko" 2>/dev/null | head -1)
 if [ -z "${KO_SRC}" ]; then
     echo "[post-build] ERROR: pvrsrvkm.ko not found after build"
+    exit 1
+fi
+# Guard: the module must contain the devfreq code, or the GPU clock stays fixed (it did in 0.8.3: 0 matches).
+if ! grep -aq "devfreq" "${KO_SRC}"; then
+    echo "[post-build] ERROR: pvrsrvkm.ko has no devfreq code, GPU frequency scaling is not built in"
     exit 1
 fi
 "${CROSS}strip" --strip-debug "${KO_SRC}" -o "${KO_DEST}/pvrsrvkm.ko"
