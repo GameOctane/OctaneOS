@@ -3,7 +3,7 @@ phase: active
 priority: high
 category: hardware
 progress: 50                     # share of docs/ROADMAP.md Part 1 (software, 6 steps): step 1 done; 2 (Syncthing) and 3 (profile v2) mostly done but not proven on a board; 4 (device password) designed, decided and coded, not run; 5 (Batocera rebase) trial rebase clean, not built; 6 (upstream PR) not started. Part 2 (wireless dock, handheld) not started and not counted. Jason to confirm.
-focus: "RetroArch vsync off for every system prepared on local branch fix/retroarch-vsync-off (not built, not run); GPU scaling experiment kept separate and unproven"
+focus: "Two local branches: fix/retroarch-vsync-off (test image building) and experiment/vsync-gpu (VSync off plus GPU scaling between 600 and 1008 MHz, not built)"
 next_milestone: "Roadmap Part 1 (software) finished: profiles v2 proven per console, device password, Batocera v43.1 rebase, Batocera PR refreshed"
 milestone_distance: weeks
 community_pressure: high
@@ -15,8 +15,8 @@ uniqueness: first-mover
 viral_potential: high
 mvp_distance: weeks
 waiting_on: jason
-decision: "Build a test image from fix/retroarch-vsync-off and test it on the spare card?"
-if_go: "Claude builds with the dev key, Jason flashes the spare card and checks Dreamcast speed and a few other systems for tearing."
+decision: "None until the test images are built and tried on the spare card."
+if_go: "Claude builds experiment/vsync-gpu after the VSync build finishes; Jason flashes the spare card and runs demanding games for an hour, watching heat, freezes and tearing."
 status_verified: "2026-12-14: scripts/test-migrations.sh and the hygiene check pass on fix/retroarch-vsync-off. Frame rates are from the GPU test image, not this branch. NOT built, NOT run on a device"
 ---
 
@@ -87,6 +87,7 @@ Branches `feat/profile-boot-setting` and `feat/device-password` (both have curre
 v0.8.3 is released: PR #46 merged on 2026-11-24, main says 0.8.3, the Discord post is done, merged branches are cleaned up. Open: PR #45 (docs on downgrade and profile testing) waits for CI and Jason's merge. Next big item: GPU frequency scaling (audit report /srv/data/octaneos-work/audit-2026-11-23-performance-drivers-structure.md, section E; check how post-build.sh builds pvrsrvkm before changing anything). Backlog idea: the menu shows "update available" when the version on main DIFFERS, not when it is newer. The main card runs 0.8.3 (backup of the pre-update saves: /srv/data/octaneos-work/backup-main-card-before-0.8.3-20261124/).
 
 ## Last session
+2026-12-14 (combined branch): Jason wants the GPU able to reach 1008 MHz. Made experiment/vsync-gpu (VSync off, GPU scaling, udev rule for a 600 MHz minimum). Not built, not run; heat, power and long-run stability untested.
 2026-12-14 (locked-clock A/B on the GPU test card, VSync off): title screen about 60 fps at 600 MHz; heavy demo spot 19.2 fps at 600 MHz and 20.4 fps at 1008 MHz. A 68 percent faster GPU clock gave about 6 percent, so the clock is not what limits that scene. User-read numbers, one reading each.
 2026-12-14 (decision): Jason chose vsync off for everything. Redone as one global default on fix/retroarch-vsync-off; the earlier two-commit branch fix/dreamcast-vsync is superseded.
 2026-12-14 (VSync fix): prepared two commits on fix/dreamcast-vsync: Dreamcast VSync off by default, and global VSync on at each launch because the DS setting leaked to other RetroArch systems (launcher code). Experiment results (local branch experiment/gpu-dvfs): VSync off took the Dreamcast title from 47-48 to 61 fps; standalone Flycast and fast alpha sorting did not help; GPU scaling unproven.
