@@ -185,6 +185,13 @@ systems has been reported as a problem.
 **Not covered:** existing cards keep their settings (they need the line added by hand, or a one-time migration); the other systems are unchanged; standalone emulators (PPSSPP, Flycast, DuckStation, the
 standalone N64) have their own vsync setting and were not tested; tearing on fast scrolling in other systems is untested. In RetroArch the switch is Settings > Video > Synchronization > Vertical Sync.
 
+### 21. RetroArch vsync is off for every system  *(frame rates read by the player)*
+On a 60 Hz screen, Sonic Adventure (libretro Flycast) showed **47-48 fps** on its title screen with slow, choppy sound; with vsync off it showed **61 fps** and the
+player called the sound great. The worst demo scene went from 12 to 19 fps, so it is still slow there. Measured 2026-12-14 on a test image that also had GPU
+frequency scaling, which 0.8.3 does not have; **not yet measured on an image built from this change**. **Now:** `global.retroarch.video_vsync=false`, added once
+to existing cards; `global.retroarch.video_vsync=true` in `batocera.conf` turns it back on. RetroArch keeps its settings file between games, so the DS setting
+alone had already been leaving vsync off for later games. Tearing across other systems is untested, and standalone emulators have their own setting.
+
 ---
 
 ## GameCube and Wii

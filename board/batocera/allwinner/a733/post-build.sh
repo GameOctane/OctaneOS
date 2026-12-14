@@ -189,6 +189,10 @@ if [ -f "${DATAINIT_CONF}" ]; then
         printf '# OctaneOS: DS audio and frame pacing on a 120 Hz screen (docs/a733-gotchas.md, item 20).\nnds.retroarch.video_vsync=false\n' >> "${DATAINIT_CONF}"
         echo "[post-build] Set nds.retroarch.video_vsync=false in datainit batocera.conf"
     fi
+    if ! grep -q "^global\.retroarch\.video_vsync=" "${DATAINIT_CONF}"; then
+        printf '# OctaneOS: RetroArch vsync off for every system: a late frame otherwise waits for the next refresh (docs/a733-gotchas.md, item 21).\nglobal.retroarch.video_vsync=false\n' >> "${DATAINIT_CONF}"
+        echo "[post-build] Set global.retroarch.video_vsync=false in datainit batocera.conf"
+    fi
 fi
 
 # Network defaults (phase 1 of docs/security-design-phase1.md): hide the system folder and the
