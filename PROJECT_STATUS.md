@@ -3,7 +3,7 @@ phase: active
 priority: high
 category: hardware
 progress: 50                     # share of docs/ROADMAP.md Part 1 (software, 6 steps): step 1 done; 2 (Syncthing) and 3 (profile v2) mostly done but not proven on a board; 4 (device password) designed, decided and coded, not run; 5 (Batocera rebase) trial rebase clean, not built; 6 (upstream PR) not started. Part 2 (wireless dock, handheld) not started and not counted. Jason to confirm.
-focus: "v0.8.3 is released and announced (release PR #46 merged 2026-11-24). Next: GPU frequency scaling experiment (not started)"
+focus: "RetroArch vsync off for every system prepared on local branch fix/retroarch-vsync-off (not built, not run); GPU scaling experiment kept separate and unproven"
 next_milestone: "Roadmap Part 1 (software) finished: profiles v2 proven per console, device password, Batocera v43.1 rebase, Batocera PR refreshed"
 milestone_distance: weeks
 community_pressure: high
@@ -14,10 +14,10 @@ audience: diy-retro-gaming-builders
 uniqueness: first-mover
 viral_potential: high
 mvp_distance: weeks
-waiting_on: jason                # jason / claude / external / none
-decision: "Start the GPU frequency scaling experiment (kernel PM_DEVFREQ + GPU module SUPPORT_LINUX_DVFS=1) on a local branch, test on a spare card?"
-if_go: "Claude first checks how post-build.sh builds pvrsrvkm, then prepares the change on a local branch, builds a test image (dev key, never released) and Jason flashes a spare card; repeat the Dreamcast scene and compare GPU clock, load and temperature."
-status_verified: "2026-11-24 from GitHub (release PR 46 merged, main version file is 0.8.3, release v0.8.3 is Latest), the real over-the-air update test on the main card, and the board tests on images 1106 to 1108. NOT verified on a device: DuckStation and Game Boy link cable saves following the profile, a new profile starting without an RA login, the Later reminder on the password question, the GPU frequency fix"
+waiting_on: jason
+decision: "Build a test image from fix/retroarch-vsync-off and test it on the spare card?"
+if_go: "Claude builds with the dev key, Jason flashes the spare card and checks Dreamcast speed and a few other systems for tearing."
+status_verified: "2026-12-14: scripts/test-migrations.sh and the hygiene check pass on fix/retroarch-vsync-off. Frame rates are from the GPU test image, not this branch. NOT built, NOT run on a device"
 ---
 
 ## Why this exists
@@ -87,6 +87,8 @@ Branches `feat/profile-boot-setting` and `feat/device-password` (both have curre
 v0.8.3 is released: PR #46 merged on 2026-11-24, main says 0.8.3, the Discord post is done, merged branches are cleaned up. Open: PR #45 (docs on downgrade and profile testing) waits for CI and Jason's merge. Next big item: GPU frequency scaling (audit report /srv/data/octaneos-work/audit-2026-11-23-performance-drivers-structure.md, section E; check how post-build.sh builds pvrsrvkm before changing anything). Backlog idea: the menu shows "update available" when the version on main DIFFERS, not when it is newer. The main card runs 0.8.3 (backup of the pre-update saves: /srv/data/octaneos-work/backup-main-card-before-0.8.3-20261124/).
 
 ## Last session
+2026-12-14 (decision): Jason chose vsync off for everything. Redone as one global default on fix/retroarch-vsync-off; the earlier two-commit branch fix/dreamcast-vsync is superseded.
+2026-12-14 (VSync fix): prepared two commits on fix/dreamcast-vsync: Dreamcast VSync off by default, and global VSync on at each launch because the DS setting leaked to other RetroArch systems (launcher code). Experiment results (local branch experiment/gpu-dvfs): VSync off took the Dreamcast title from 47-48 to 61 fps; standalone Flycast and fast alpha sorting did not help; GPU scaling unproven.
 2026-11-24 (afternoon): Jason merged release PR #46, so 0.8.3 is announced; Discord post done. Claude deleted the merged remote and local branches (kept test/integration-1104b, experiment/cpu-idle and every unmerged branch); no draft releases existed. Nothing new tested on a device.
 2026-11-24: real over-the-air update 0.8.2 to 0.8.3 on Jason's main card PASSED (backup first; signature valid; EXIT CODE 0; boot files identical except the user's own batocera-boot.conf, kept by design; reboot into 0.8.3; 11 save files byte-identical to the backup; game plays normally). Pushed release/0.8.3 with the version commit f9ff62d. Not announced: waiting for Jason to open and merge the release PR. Found: the menu says "update available 0.8.2" on a 0.8.3 device until main says 0.8.3 (harmless: the updater refuses downgrades).
 2026-11-23 (evening): release 0.8.3: release build with no developer key (check-image.sh --release: ALL CHECKS PASSED), branch pushed, dry run, Jason signed the manifest on his PC (primary key; verified with the primary and refused by the backup), publish-release.sh published v0.8.3 and verified all 9 files on GitHub. The version-file commit f9ff62d is local only: nothing announced, no device can see the update. The over-the-air update itself is NOT tested yet.
