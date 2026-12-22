@@ -3,7 +3,7 @@ phase: active
 priority: high
 category: hardware
 progress: 50                     # share of docs/ROADMAP.md Part 1 (software, 6 steps): step 1 done; 2 (Syncthing) and 3 (profile v2) mostly done but not proven on a board; 4 (device password) designed, decided and coded, not run; 5 (Batocera rebase) trial rebase clean, not built; 6 (upstream PR) not started. Part 2 (wireless dock, handheld) not started and not counted. Jason to confirm.
-focus: "Two local branches: fix/retroarch-vsync-off (test image building) and experiment/vsync-gpu (VSync off plus GPU scaling between 600 and 1008 MHz, not built)"
+focus: "Play-testing the combined VSync-off plus GPU-scaling image on the test card (flashed, clock range verified, games untested)"
 next_milestone: "Roadmap Part 1 (software) finished: profiles v2 proven per console, device password, Batocera v43.1 rebase, Batocera PR refreshed"
 milestone_distance: weeks
 community_pressure: high
@@ -15,9 +15,9 @@ uniqueness: first-mover
 viral_potential: high
 mvp_distance: weeks
 waiting_on: jason
-decision: "None until the test images are built and tried on the spare card."
-if_go: "Claude builds experiment/vsync-gpu after the VSync build finishes; Jason flashes the spare card and runs demanding games for an hour, watching heat, freezes and tearing."
-status_verified: "2026-12-14: scripts/test-migrations.sh and the hygiene check pass on fix/retroarch-vsync-off. Frame rates are from the GPU test image, not this branch. NOT built, NOT run on a device"
+decision: "None until Jason has played the test card for about an hour."
+if_go: "On a good play test Claude pushes the branches on his go and prepares 0.8.4 per docs/releasing.md; on a bad one, VSync alone is released from fix/retroarch-vsync-off."
+status_verified: "2026-12-22: combined image flashed; over SSH the GPU clock range 600 to 1008 MHz and the VSync default were read on the board. No game played on this image, so frame rates, tearing, heat and stability are untested"
 ---
 
 ## Why this exists
@@ -84,9 +84,10 @@ Branches `feat/profile-boot-setting` and `feat/device-password` (both have curre
 - Wireless dock: glass-to-glass latency estimated 55-65 ms against a 33 ms target; not met yet.
 
 ## Resume here
-v0.8.3 is released: PR #46 merged on 2026-11-24, main says 0.8.3, the Discord post is done, merged branches are cleaned up. Open: PR #45 (docs on downgrade and profile testing) waits for CI and Jason's merge. Next big item: GPU frequency scaling (audit report /srv/data/octaneos-work/audit-2026-11-23-performance-drivers-structure.md, section E; check how post-build.sh builds pvrsrvkm before changing anything). Backlog idea: the menu shows "update available" when the version on main DIFFERS, not when it is newer. The main card runs 0.8.3 (backup of the pre-update saves: /srv/data/octaneos-work/backup-main-card-before-0.8.3-20261124/).
+v0.8.3 is released and main matches it. Two local branches wait on a play test: fix/retroarch-vsync-off (VSync off for every RetroArch system) and experiment/vsync-gpu (that plus GPU scaling 600 to 1008 MHz). The combined image is on the test card; Jason plays it for about an hour (Sonic Adventure title and heavy demo spot, fast-scrolling games for tearing, freezes, heat). If it holds up: push (only on his go, after a secret scan) and plan 0.8.4 per docs/releasing.md; if not, release VSync alone from fix/retroarch-vsync-off. First command next session: git log --oneline -5 experiment/vsync-gpu, then ask Jason how the play test went. Backlog idea: the menu shows "update available" when the version on main DIFFERS, not when it is newer. A request to port OctaneOS to the Orange Pi Zero 4 (same Allwinner A733 chip, own device tree and boot files; a Discord tester is willing) is only discussed, nothing started; a read-only question list for the tester was drafted in the chat, not sent. The main card runs 0.8.3 (backup of its pre-update saves: /srv/data/octaneos-work/backup-main-card-before-0.8.3-20261124/).
 
 ## Last session
+2026-12-22: Jason flashed the combined VSync + GPU test image to the test card. Read-only SSH check, board up on Wi-Fi: version 0.8.3, GPU devfreq present with governor simple_ondemand, steps 400/600/800/1008 MHz, minimum 600 MHz (the udev rule works), maximum 1008 MHz, batocera.conf has global.retroarch.video_vsync=false and both migration markers, temperatures about 38 to 40 C at idle. NOT yet tested: any game, tearing, freezes, heat under load, whether the retroarchcustom.cfg gets the vsync line at first launch. Also researched the Orange Pi Zero 4 (A733, PowerVR BXM-4-64, vendor kernel 6.6.98 branch orange-pi-6.6-sun60iw2, own device tree and boot files; from a community Arch image project that booted it on hardware); nothing built.
 2026-12-14 (rebuild): the combined VSync + GPU image passes every check, udev rule included. Flash with /srv/data/octaneos-work/flash-test-card-vsync-gpu.sh. Not flashed or run. Also: a third-party repo (DockSeed/a7s-linux-mainline) reports the open drm/imagination GPU driver working on the A7S with mainline 7.3; its claims are unverified by us.
 2026-12-14 (builds): two test images built (the combined one first FAILED check-image: the 600 MHz udev rule was ignored by the *.d line in .gitignore and missing from the image; fixed and rebuilt, see the build log): VSync only (/srv/data/octaneos-work/flash-test-card-vsync.sh) and VSync plus GPU scaling with a 600 MHz floor (flash-test-card-vsync-gpu.sh). Neither has been flashed or run.
 2026-12-14 (combined branch): Jason wants the GPU able to reach 1008 MHz. Made experiment/vsync-gpu (VSync off, GPU scaling, udev rule for a 600 MHz minimum). Not built, not run; heat, power and long-run stability untested.
