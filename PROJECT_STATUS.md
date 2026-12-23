@@ -3,7 +3,7 @@ phase: active
 priority: high
 category: hardware
 progress: 50                     # share of docs/ROADMAP.md Part 1 (software, 6 steps): step 1 done; 2 (Syncthing) and 3 (profile v2) mostly done but not proven on a board; 4 (device password) designed, decided and coded, not run; 5 (Batocera rebase) trial rebase clean, not built; 6 (upstream PR) not started. Part 2 (wireless dock, handheld) not started and not counted. Jason to confirm.
-focus: "0.8.4 is published and passed the real over-the-air update on the main card; waiting to push the version commit and for Jason to merge the pull request (the announcement)"
+focus: "0.8.4 released and announced (PR 48 merged 2026-12-23); next: the Orange Pi Zero 4 request, the evidence doc, and anything the player reports"
 next_milestone: "Roadmap Part 1 (software) finished: profiles v2 proven per console, device password, Batocera v43.1 rebase, Batocera PR refreshed"
 milestone_distance: weeks
 community_pressure: high
@@ -14,10 +14,10 @@ audience: diy-retro-gaming-builders
 uniqueness: first-mover
 viral_potential: high
 mvp_distance: weeks
-waiting_on: jason
-decision: "Jason confirms the game, picture and sound look normal on the updated main card, and says go to push release/0.8.4."
-if_go: "Claude pushes release/0.8.4 (the version commit and the status commit), Jason opens the pull request, waits for CI and merges it (the announcement), then posts to Discord."
-status_verified: "2026-12-22: the real over-the-air update 0.8.3 to 0.8.4 passed on Jason main card (signature valid with the real keys, EXIT CODE 0, 22 of 23 boot files identical and the 23rd is his own batocera-boot.conf, all 52 save and profile files byte-identical to the backup). After the reboot, read over SSH: version 0.8.4, GPU scaling 600 to 1008 MHz, vsync off in the settings and in the live RetroArch config, 31 to 36 C, clean kernel log. Game, picture and sound after the update: Jason to confirm. NOT tested: tearing on other systems, a board without a heatsink"
+waiting_on: none
+decision: "None."
+if_go: "n/a"
+status_verified: "2026-12-23: PR 48 merged, origin/main carries version 0.8.4 and its version file reads 0.8.4. The real update passed on the main card (see Last session). NOT tested: tearing on other systems, a board without a heatsink, the Discord post (Jason does it)"
 ---
 
 ## Why this exists
@@ -84,9 +84,10 @@ Branches `feat/profile-boot-setting` and `feat/device-password` (both have curre
 - Wireless dock: glass-to-glass latency estimated 55-65 ms against a 33 ms target; not met yet.
 
 ## Resume here
-v0.8.4 is published (https://github.com/GameOctane/OctaneOS/releases/tag/v0.8.4) and the real update test passed on the main card. NOT announced yet: the commit 'release: OTA version 0.8.4' and the status commits are local on release/0.8.4. First: ask Jason whether game, picture and sound were normal after the update; on his go, push release/0.8.4 (secret scan already clean on the version commit), Jason opens the pull request into main, waits for CI and merges it (that merge is the announcement), then posts to Discord (draft text on request). Afterwards delete the merged branches and the scratch folder /srv/data/octaneos-work/verify-0.8.4-boot. Other open items: docs/ddk-license-evidence is local and unpushed; no reply yet from Allwinner or Radxa; an Orange Pi Zero 4 request (same A733 chip, own device tree and boot files; a Discord tester is willing and was given a read-only question list, to be run on a minimal Debian official image) is only discussed. Backlog: the menu shows update available when the version on main differs, not when it is newer. Backup of the main card saves taken before the 0.8.4 update: /srv/data/octaneos-work/backup-main-card-before-0.8.4-20261222/.
+v0.8.4 is released and announced: Jason merged PR 48 on 2026-12-23, main reads 0.8.4. Remaining cleanup: delete the merged remote branch release/0.8.4 and the local experiment branches whose work is in it (experiment/vsync-gpu, fix/retroarch-vsync-off, experiment/gpu-dvfs, fix/dreamcast-vsync; keep experiment/cpu-idle and test/integration-1104b, which stay local on purpose), only on Jason's go. Open items: docs/ddk-license-evidence is local and unpushed (Claude suggested a small docs-only PR after the release settled); no reply yet from Allwinner or Radxa; an Orange Pi Zero 4 request (same A733 chip, own device tree and boot files; a Discord tester is willing and was given a read-only question list, to be run on a minimal Debian official image) is only discussed, nothing started. Heavy Dreamcast scenes still run at about 19 to 22 fps (GPU fully busy, cause unknown). Backlog: the menu shows update available when the version on main differs, not when it is newer. Backup of the main card saves taken before the 0.8.4 update: /srv/data/octaneos-work/backup-main-card-before-0.8.4-20261222/.
 
 ## Last session
+2026-12-23: Jason merged PR 48, so 0.8.4 is announced (main version file reads 0.8.4). Claude switched to main, removed the 4 GB scratch folder verify-0.8.4-boot, and prepared this status update on the local branch status/0.8.4-released (not pushed).
 2026-12-22 (update test): the real update 0.8.3 to 0.8.4 ran on Jason's main card after a backup of saves, profiles and settings (45 MB, checksum recorded): signature valid with the real keys, EXIT CODE 0, 22 of 23 boot files identical to the release (the 23rd is his own batocera-boot.conf, kept by design), all 52 save and profile files byte-identical to the backup. After Jason's reboot, read-only SSH: version 0.8.4, GPU scaling 600 to 1008 MHz, vsync off, 31 to 36 C, clean kernel log. Nothing pushed yet; the release is not announced.
 2026-12-22 (publish): release build finished (check-image --release ALL CHECKS PASSED, 2 devfreq strings in the GPU module), release/0.8.4 pushed after a secret scan found nothing, dry run passed, Jason signed the manifest on his PC (the signature verified with the primary key and failed with the backup, as it should), and publish-release.sh published v0.8.4 with all 9 files verified on GitHub. The version commit exists locally only. The real update test on a device has not been done, so the release is not announced.
 2026-12-22 (release prep): Jason finished the play test and chose to ship VSync off plus GPU scaling as 0.8.4. Final read of the test card after about 39 minutes up: 38 to 40 C, nothing in the kernel log about throttling or GPU hangs, 600/800/1008 MHz in use. Dreamcast heavy scene still about 19 to 22 fps; Flycast options tried live by Jason (auto skip frame, fog off) gained 1 to 3 fps, the synchronous rendering option is not in this Flycast menu; CPU threads about half a core, GPU at top clock, so not a CPU limit (60-second read-only monitor). Created release/0.8.4 from experiment/vsync-gpu: version 0.8.4 (build 76), notes docs/releases/0.8.4.md, all test suites and hygiene pass. Release build with no developer key started (run-release-084-build.sh); not finished when this was written. Nothing pushed or published.
