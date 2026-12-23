@@ -107,6 +107,20 @@ case "$1" in
     fi
     # END migration ds-vsync-off
 
+    # BEGIN migration global-vsync-off
+    # One-time migration: with RetroArch's vsync on, a slightly late frame waits for the next screen refresh, and
+    # heavier systems run slow with choppy sound (docs/a733-gotchas.md, items 20 and 21).  Vsync is off for every
+    # system.  Added once, a value the user already set is never touched, and nothing happens before batocera.conf
+    # exists.
+    MIGRATE_DIR=/userdata/system/.octane-migrations
+    if [ ! -e "$MIGRATE_DIR/global-vsync-off" ] && [ -f "$BATOCERA_CONF" ]; then
+        if ! grep -q "^global.retroarch.video_vsync=" "$BATOCERA_CONF" 2>/dev/null; then
+            echo "global.retroarch.video_vsync=false" >> "$BATOCERA_CONF"
+        fi
+        mkdir -p "$MIGRATE_DIR" 2>/dev/null && : > "$MIGRATE_DIR/global-vsync-off" 2>/dev/null
+    fi
+    # END migration global-vsync-off
+
     # Enable RetroAchievements by default. The user just needs to add their
     # retroachievements.org credentials via Game Settings in the ES menu.
     # Hardcore mode off by default — friendlier for first-time users.
