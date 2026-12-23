@@ -60,6 +60,11 @@ export KERNELDIR="${KERNEL_BUILD}"
 export ARCH=arm64
 export LICHEE_TOOLCHAIN_PATH="${HOST_DIR}"
 export LICHEE_CROSS_COMPILER="aarch64-buildroot-linux-gnu"
+# GPU frequency scaling (EXPERIMENT). The vendor Makefile only turns SUPPORT_LINUX_DVFS on when
+# $(CONFIG_DEVFREQ_GOV_SIMPLE_ONDEMAND) equals 1, but a kernel config value is "y", so the test
+# never passes here. Radxa forces it on in their patch 0002-fix-linux-dvfs.patch; we set the
+# variable the Makefile reads (it uses ?=, so an exported value wins).
+export SUPPORT_LINUX_DVFS=1
 make -C "${GPU_MODULE_DIR}" build \
     KERNEL_SRC_DIR="${KERNEL_BUILD}" \
     KERNEL_OUT_DIR="${KERNEL_BUILD}" \
@@ -89,6 +94,11 @@ if [ -z "${KO_SRC}" ]; then
     echo "[post-build] ERROR: pvrsrvkm.ko not found after build"
     exit 1
 fi
+# Guard: the module must contain the devfreq code, or the GPU clock stays fixed (it did in 0.8.3: 0 matches).
+if ! grep -aq "devfreq" "${KO_SRC}"; then
+    echo "[post-build] ERROR: pvrsrvkm.ko has no devfreq code, GPU frequency scaling is not built in"
+    exit 1
+fi
 "${CROSS}strip" --strip-debug "${KO_SRC}" -o "${KO_DEST}/pvrsrvkm.ko"
 echo "[post-build] Installed: ${KO_DEST}/pvrsrvkm.ko  (from ${KO_SRC})"
 
@@ -100,9 +110,9 @@ echo "[post-build] pvrsrvkm.ko done."
 # batocera.version: compared against ota/cubie-a7s/stable/last/batocera.version
 # octaneos.version: compared against GitHub latest release tag by ES swissknife
 # =============================================================================
-OCTANE_BUILD_NUMBER=75
-OCTANE_RELEASE_TAG="v0.8.3"
-OCTANE_VERSION_STRING="0.8.3"
+OCTANE_BUILD_NUMBER=76
+OCTANE_RELEASE_TAG="v0.8.4"
+OCTANE_VERSION_STRING="0.8.4"
 # Write version files WITHOUT the leading 'v' — ES prepends " V" in the menu
 # label, so keeping "v0.6.9" would display as "OctaneOS V v0.6.9".
 echo "${OCTANE_VERSION_STRING}" \
@@ -188,6 +198,10 @@ if [ -f "${DATAINIT_CONF}" ]; then
     if ! grep -q "^nds\.retroarch\.video_vsync=" "${DATAINIT_CONF}"; then
         printf '# OctaneOS: DS audio and frame pacing on a 120 Hz screen (docs/a733-gotchas.md, item 20).\nnds.retroarch.video_vsync=false\n' >> "${DATAINIT_CONF}"
         echo "[post-build] Set nds.retroarch.video_vsync=false in datainit batocera.conf"
+    fi
+    if ! grep -q "^global\.retroarch\.video_vsync=" "${DATAINIT_CONF}"; then
+        printf '# OctaneOS: RetroArch vsync off for every system: a late frame otherwise waits for the next refresh (docs/a733-gotchas.md, item 21).\nglobal.retroarch.video_vsync=false\n' >> "${DATAINIT_CONF}"
+        echo "[post-build] Set global.retroarch.video_vsync=false in datainit batocera.conf"
     fi
 fi
 

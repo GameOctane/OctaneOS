@@ -51,6 +51,15 @@ check "a marker folder that cannot be created: no crash and the line is not dupl
 scenario bezel 'nds.bezel=none\nsnes.bezel=none\n' 1
 check "a user's bezel choices are not touched" 'grep -qx "nds.bezel=none" "${CONF}" && grep -qx "snes.bezel=none" "${CONF}"'
 
+echo "== migration global-vsync-off"
+awk '/# BEGIN migration global-vsync-off/ {p=1} p {print} /# END migration global-vsync-off/ {exit}' "${S13}" > "${T}/block.sh"
+check "the migration block was found in S13octane-init" '[ -s "${T}/block.sh" ] && grep -q "MIGRATE_DIR=" "${T}/block.sh"'
+gl() { grep -c "^global.retroarch.video_vsync=" "${CONF}"; }
+scenario glnew 'wifi.enabled=1\n' 3
+check "an existing card gets the line exactly once" '[ "$(gl)" = 1 ] && grep -qx "global.retroarch.video_vsync=false" "${CONF}"'
+scenario gluser 'global.retroarch.video_vsync=true\n' 1
+check "a user who set it to true: left alone" '[ "$(gl)" = 1 ] && grep -qx "global.retroarch.video_vsync=true" "${CONF}"'
+
 echo
 echo "${PASS} passed, ${FAIL} failed"
 [ "${FAIL}" -eq 0 ]

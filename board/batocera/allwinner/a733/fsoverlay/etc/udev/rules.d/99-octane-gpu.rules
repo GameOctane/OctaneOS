@@ -1,0 +1,3 @@
+# OctaneOS: GPU frequency scaling may go up to the top speed in the device tree (1008 MHz) but never below 600 MHz, the
+# fixed clock up to 0.8.3. During a test it dropped to 400 MHz on a light screen. Runs when the GPU driver registers.
+ACTION=="add", SUBSYSTEM=="devfreq", KERNEL=="1800000.gpu", ATTR{min_freq}="600000000"
